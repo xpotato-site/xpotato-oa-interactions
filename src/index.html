@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>直交表の交互作用列 | Xpotato</title>
+  <meta name="description" content="L8・L16や手元の2水準直交表から、2列の積と重なる列を確認します。">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">工業統計 / 実験計画</p>
+    <h1>直交表の交互作用列</h1>
+    <p>2列を掛け合わせ、どの列と重なるか確かめます。</p>
+  </header>
+  <div class="workspace">
+    <section aria-labelledby="source-heading">
+      <h2 id="source-heading">直交表</h2>
+      <fieldset class="mode">
+        <legend class="sr-only">直交表の種類</legend>
+        <label><input type="radio" name="source" value="generated" checked> L8 / L16 を作る</label>
+        <label><input type="radio" name="source" value="pasted"> 表を貼り付ける</label>
+      </fieldset>
+      <div id="generated">
+        <label class="form-label" for="size">実験回数</label>
+        <select id="size">
+          <option value="8">L8（8行・7列）</option>
+          <option value="16" selected>L16（16行・15列）</option>
+        </select>
+      </div>
+      <div id="pasted" hidden>
+        <label class="form-label" for="grid-input">2水準のデータ</label>
+        <p id="grid-hint" class="hint">1/2 または ±1。タブ・カンマ・空白区切り。</p>
+        <textarea id="grid-input" rows="7" maxlength="30000" wrap="off" aria-describedby="grid-hint grid-error" placeholder="1 1 1&#10;1 2 2&#10;2 1 2&#10;2 2 1" spellcheck="false"></textarea>
+        <div class="flags">
+          <label><input id="has-header" type="checkbox"> 先頭行は見出し</label>
+          <label><input id="has-run" type="checkbox"> 先頭列は実験番号</label>
+        </div>
+        <div class="actions">
+          <button type="button" id="apply" class="primary">表を読み込む</button>
+          <button type="button" id="example">逆符号の例</button>
+        </div>
+        <p id="grid-error" class="error" role="status" hidden></p>
+      </div>
+      <div id="controls">
+        <div class="pair">
+          <div><label class="form-label" for="factor1">1つ目の列</label><select id="factor1"></select></div>
+          <div><label class="form-label" for="factor2">2つ目の列</label><select id="factor2"></select></div>
+        </div>
+        <label class="form-label" for="assigned">割付 <span class="hint">任意</span></label>
+        <input id="assigned" spellcheck="false" autocomplete="off" maxlength="800" placeholder="A=3, D=9, A×D=10" aria-describedby="assigned-hint assigned-error">
+        <p class="hint" id="assigned-hint">例：A=3, D=9, A×D=10。空欄でも積を調べられます。</p>
+        <p id="assigned-error" class="error" role="status" hidden></p>
+      </div>
+    </section>
+    <section aria-labelledby="results-heading">
+      <div class="section-title"><h2 id="results-heading">照合結果</h2><span id="table-size" class="hint" hidden></span></div>
+      <p id="outcome" role="status" class="outcome"></p>
+      <div id="comparison" hidden>
+        <p class="detail" id="calculation"></p>
+        <p class="error" id="allocation" hidden></p>
+        <ul id="match-list"></ul>
+        <p class="hint" id="compare-hint"></p>
+        <div class="scroll compare-scroll" tabindex="0" role="region" aria-label="実験行ごとの照合">
+          <table id="compare"></table>
+        </div>
+        <p class="hint">照合には ±1 を使います。1/2 表記は 1 を +1、2 を −1 に変換します。</p>
+      </div>
+    </section>
+  </div>
+  <section id="appendix" class="appendix" aria-labelledby="method-heading">
+    <h2 id="method-heading">判定の仕方</h2>
+    <p>選んだ2列の値を、行ごとに掛けます。積とすべて同じ列は「一致」、すべて逆の列は「逆符号」です。逆符号でも、効果は見分けられません。</p>
+    <p>列番号の XOR が使えるのは、番号を生成規約どおりに振った表だけです。貼り付けた表では、列番号ではなく実際の値を照合します。</p>
+    <p class="hint">一致がない場合も、効果を独立に推定できるとは限りません。このツールは効果の推定や最適な因子割付を行いません。</p>
+    <details id="whole" hidden>
+      <summary>直交表をすべて表示</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="直交表全体">
+        <table id="whole-table"></table>
+      </div>
+    </details>
+    <p class="sources"><a href="https://support.minitab.com/en-us/minitab/help-and-how-to/statistical-modeling/doe/supporting-topics/taguchi-designs/interactions-and-interaction-tables/">参照：Minitab の交互作用表</a></p>
+  </section>
+  <noscript><p>照合には JavaScript が必要です。</p></noscript>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
